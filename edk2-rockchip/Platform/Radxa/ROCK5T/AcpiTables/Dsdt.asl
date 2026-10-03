@@ -21,6 +21,8 @@
 #define BOARD_CODEC_GPIO "\\_SB.GPI4"
 #define BOARD_CODEC_GPIO_PIN GPIO_PIN_PC3
 
+#define BOARD_FAN_PWM_BASE 0xfd8b0010   // PWM0 channel 1 (PWM1_M0)
+
 DefinitionBlock ("Dsdt.aml", "DSDT", 2, "RKCP  ", "RK3588  ", 2)
 {
   Scope (\_SB_)
@@ -41,6 +43,7 @@ DefinitionBlock ("Dsdt.aml", "DSDT", 2, "RKCP  ", "RK3588  ", 2)
     // include ("Spi.asl")
 
     include ("I2s.asl")
+    include ("Thermal.asl")
 
     include ("Usb2Host.asl")
     include ("Usb3Host0.asl")
