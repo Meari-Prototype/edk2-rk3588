@@ -40,6 +40,12 @@
   DEFINE RK_RTC8563_ENABLE = TRUE
 
   #
+  # FUSB302 Type-C port controller: VBUS only for a sink.
+  # I2C location configured by PCDs below.
+  #
+  DEFINE RK_FUSB302_ENABLE = TRUE
+
+  #
   # RK3588-based platform
   #
 !include Silicon/Rockchip/RK3588/RK3588Platform.dsc.inc
@@ -68,14 +74,18 @@
   gRockchipTokenSpaceGuid.PcdDeviceTreeName|"rk3588-rock-5t"
 
   # I2C
-  gRockchipTokenSpaceGuid.PcdI2cSlaveAddresses|{ 0x42, 0x43, 0x51, 0x11 }
-  gRockchipTokenSpaceGuid.PcdI2cSlaveBuses|{ 0x0, 0x0, 0x6, 0x7 }
-  gRockchipTokenSpaceGuid.PcdI2cSlaveBusesRuntimeSupport|{ FALSE, FALSE, TRUE, FALSE }
+  gRockchipTokenSpaceGuid.PcdI2cSlaveAddresses|{ 0x42, 0x43, 0x51, 0x11, 0x22 }
+  gRockchipTokenSpaceGuid.PcdI2cSlaveBuses|{ 0x0, 0x0, 0x6, 0x7, 0x4 }
+  gRockchipTokenSpaceGuid.PcdI2cSlaveBusesRuntimeSupport|{ FALSE, FALSE, TRUE, FALSE, FALSE }
   gRockchipTokenSpaceGuid.PcdRk860xRegulatorAddresses|{ 0x42, 0x43 }
   gRockchipTokenSpaceGuid.PcdRk860xRegulatorBuses|{ 0x0, 0x0 }
   gRockchipTokenSpaceGuid.PcdRk860xRegulatorTags|{ $(SCMI_CLK_CPUB01), $(SCMI_CLK_CPUB23) }
   gPcf8563RealTimeClockLibTokenSpaceGuid.PcdI2cSlaveAddress|0x51
   gRockchipTokenSpaceGuid.PcdRtc8563Bus|0x6
+  gRK3588TokenSpaceGuid.PcdFusb302Bus|0x4
+  gRK3588TokenSpaceGuid.PcdFusb302Address|0x22
+  gRK3588TokenSpaceGuid.PcdFusb302VbusGpioBank|2
+  gRK3588TokenSpaceGuid.PcdFusb302VbusGpioPin|14 # GPIO2_B6, VBUS5V0_TYPEC_EN
 
   #
   # PCIe/SATA/USB Combo PIPE PHY support flags and default values
