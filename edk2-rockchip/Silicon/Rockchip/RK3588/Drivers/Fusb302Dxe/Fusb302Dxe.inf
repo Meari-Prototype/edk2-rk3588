@@ -1,0 +1,45 @@
+#
+#  USB Type-C VBUS policy for an FUSB302 port controller.
+#
+#  Copyright (c) 2026, Meari <275577454+Meari-Prototype@users.noreply.github.com>
+#
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+#
+
+[Defines]
+  INF_VERSION                    = 0x00010019
+  BASE_NAME                      = Fusb302Dxe
+  FILE_GUID                      = c43df0e1-68a5-479f-be20-e47b73ca5911
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = Fusb302DxeInitialize
+
+[Sources.common]
+  Fusb302Dxe.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  Silicon/Rockchip/RockchipPkg.dec
+  Silicon/Rockchip/RK3588/RK3588.dec
+
+[LibraryClasses]
+  DebugLib
+  GpioLib
+  MemoryAllocationLib
+  PcdLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+  UefiLib
+
+[Protocols]
+  gEfiI2cMasterProtocolGuid             ## CONSUMES
+  gRockchipI2cMasterProtocolGuid        ## CONSUMES
+
+[FixedPcd]
+  gRK3588TokenSpaceGuid.PcdFusb302Bus
+  gRK3588TokenSpaceGuid.PcdFusb302Address
+  gRK3588TokenSpaceGuid.PcdFusb302VbusGpioBank
+  gRK3588TokenSpaceGuid.PcdFusb302VbusGpioPin
+
+[Depex]
+  TRUE

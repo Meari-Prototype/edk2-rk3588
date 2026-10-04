@@ -97,6 +97,11 @@
   gRK3588TokenSpaceGuid.PcdDisplayRotationDefault|0|UINT16|0x00010807
   gRK3588TokenSpaceGuid.PcdHdmiSignalingModeDefault|0|UINT8|0x00010808
 
+  gRK3588TokenSpaceGuid.PcdFusb302Bus|0|UINT8|0x00010901
+  gRK3588TokenSpaceGuid.PcdFusb302Address|0x22|UINT8|0x00010902
+  gRK3588TokenSpaceGuid.PcdFusb302VbusGpioBank|0|UINT8|0x00010903
+  gRK3588TokenSpaceGuid.PcdFusb302VbusGpioPin|0|UINT8|0x00010904
+
 [PcdsFixedAtBuild, PcdsPatchableInModule, PcdsDynamic, PcdsDynamicEx]
   gRK3588TokenSpaceGuid.PcdCPULClusterClockPreset|0|UINT32|0x00000001
   gRK3588TokenSpaceGuid.PcdCPULClusterClockCustom|0|UINT32|0x00000002

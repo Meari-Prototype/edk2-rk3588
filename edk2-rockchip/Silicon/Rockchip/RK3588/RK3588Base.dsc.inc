@@ -429,6 +429,13 @@
   Silicon/Rockchip/RK3588/Drivers/UsbDpPhyDxe/UsbDpPhyDxe.inf
 
   #
+  # USB Type-C port controller
+  #
+!if $(RK_FUSB302_ENABLE) == TRUE
+  Silicon/Rockchip/RK3588/Drivers/Fusb302Dxe/Fusb302Dxe.inf
+!endif
+
+  #
   # Rockchip GMAC Support
   #
 !if $(RK3588_GMAC_ENABLE) == TRUE
