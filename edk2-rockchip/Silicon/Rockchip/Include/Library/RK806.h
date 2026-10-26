@@ -88,6 +88,19 @@
 #define RK806_PWRCTRL1_FUN   0x07
 #define RK806_PWRCTRL2_FUN   0x70
 #define RK806_PWRCTRL3_FUN   0x07
+#define RK806_PWRCTRL1_POL   BIT(3)
+#define RK806_PWRCTRL2_POL   BIT(7)
+#define RK806_PWRCTRL3_POL   BIT(3)
+
+#define RK806_PWRCTRL_FUN_NULL      0
+#define RK806_PWRCTRL_FUN_SLEEP     1
+#define RK806_PWRCTRL_FUN_POWEROFF  2
+#define RK806_PWRCTRL_FUN_RESET     3
+#define RK806_PWRCTRL_FUN_DVS       4
+#define RK806_PWRCTRL_FUN_GPIO      5
+
+#define RK806_PWRCTRL_POL_LOW   0
+#define RK806_PWRCTRL_POL_HIGH  1
 
 struct regulator_init_data {
   const char    *supply_regulator;           /* or NULL for system supply */
@@ -111,6 +124,7 @@ struct rk8xx_reg_info {
 struct rk806_pin_config {
   UINT8    fun_reg;
   UINT8    fun_msk;
+  UINT8    pol_msk;
   UINT8    reg;
   UINT8    dir_msk;
   UINT8    val_msk;
@@ -207,6 +221,13 @@ RK806PinSetFunction (
   IN UINT8  RegId,
   IN UINT8  Pin,
   IN UINT8  Function
+  );
+
+RETURN_STATUS
+RK806PinSetPolarity (
+  IN UINT8  RegId,
+  IN UINT8  Pin,
+  IN UINT8  Polarity
   );
 
 #endif
