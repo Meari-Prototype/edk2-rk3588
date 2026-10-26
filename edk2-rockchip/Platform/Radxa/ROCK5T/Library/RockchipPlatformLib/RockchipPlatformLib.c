@@ -87,6 +87,83 @@ Rk806SpiIomux (
   MmioWrite32 (NS_CRU_BASE + CRU_CLKSEL_CON59, (0x00C0UL << 16) | 0x0080);
 }
 
+/**
+  Set up the RK806 power-off input, which is the only way this board can cut
+  its own power.
+
+  RK806 pin 62 (PWRCTRL1) is wired through a 22R series resistor to GPIO0_A2
+  (net PMIC_PWR_CTRL1). PSCI SYSTEM_OFF in BL31 drives that pad high and then
+  parks the CPU, so the PMIC has to treat a high level as "power off":
+  PWRCTRL1 needs the power-off function and active-high polarity. The
+  power-on default polarity is active low, which is why setting only the
+  function leaves the board powered after SYSTEM_OFF.
+
+  Order matters. The pad idles high before this runs, so the function is
+  cleared first, the pad is then driven low, and only after that the polarity
+  and the function are written. Every step leaves the input de-asserted.
+
+  Restart paths (PSCI SYSTEM_RESET, SYSTEM_RESET2) never touch the pad, so
+  cold and warm reset behave as before.
+
+  If the PMIC cannot be programmed, the pin is left alone and the board keeps
+  its previous behaviour (SYSTEM_OFF leaves it powered).
+
+**/
+STATIC
+VOID
+Rk806SetupPowerOffPin (
+  VOID
+  )
+{
+  RETURN_STATUS  Status;
+
+  //
+  // 1. Clear the power-off function so the level changes below cannot power
+  //    the board off.
+  //
+  Status = RK806PinSetFunction (MASTER, 1, RK806_PWRCTRL_FUN_NULL);
+  if (RETURN_ERROR (Status)) {
+    DEBUG ((DEBUG_ERROR, "%a: cannot clear PWRCTRL1 function: %r\n", __func__, Status));
+    return;
+  }
+
+  //
+  // 2. Drive PMIC_PWR_CTRL1 (GPIO0_A2) low as a GPIO output.
+  //
+  GpioPinSetFunction (0, GPIO_PIN_PA2, 0);
+  GpioPinWrite (0, GPIO_PIN_PA2, FALSE);
+  GpioPinSetDirection (0, GPIO_PIN_PA2, GPIO_PIN_OUTPUT);
+
+  if (GpioPinRead (0, GPIO_PIN_PA2)) {
+    DEBUG ((DEBUG_ERROR, "%a: GPIO0_A2 does not read back low, power off left disabled\n", __func__));
+    return;
+  }
+
+  //
+  // 3. Configure PWRCTRL1 as active high.
+  //
+  Status = RK806PinSetPolarity (MASTER, 1, RK806_PWRCTRL_POL_HIGH);
+  if (RETURN_ERROR (Status)) {
+    DEBUG ((DEBUG_ERROR, "%a: cannot set PWRCTRL1 polarity: %r\n", __func__, Status));
+    return;
+  }
+
+  //
+  // 4. Enable the power-off function while the pad is held low.
+  //
+  Status = RK806PinSetFunction (MASTER, 1, RK806_PWRCTRL_FUN_POWEROFF);
+  if (RETURN_ERROR (Status)) {
+    DEBUG ((DEBUG_ERROR, "%a: cannot enable PWRCTRL1 power off: %r\n", __func__, Status));
+    return;
+  }
+
+  DEBUG ((
+    DEBUG_INIT,
+    "%a: PWRCTRL1 = power off, active high, GPIO0_A2 low\n",
+    __func__
+    ));
+}
+
 VOID
 EFIAPI
 Rk806Configure (
@@ -97,11 +174,11 @@ Rk806Configure (
 
   RK806Init ();
 
-  RK806PinSetFunction (MASTER, 1, 2); // rk806_dvs1_pwrdn
-
   for (RegCfgIndex = 0; RegCfgIndex < ARRAY_SIZE (rk806_init_data); RegCfgIndex++) {
     RK806RegulatorInit (rk806_init_data[RegCfgIndex]);
   }
+
+  Rk806SetupPowerOffPin ();
 }
 
 VOID
