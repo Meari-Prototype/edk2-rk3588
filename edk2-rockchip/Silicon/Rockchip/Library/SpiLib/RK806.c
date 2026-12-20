@@ -258,6 +258,7 @@ static const struct rk806_pin_config  rk806_gpio_cfgs[] = {
   {
     .fun_reg = RK806_SLEEP_CONFIG0,
     .fun_msk = RK806_PWRCTRL1_FUN,
+    .pol_msk = RK806_PWRCTRL1_POL,
     .reg     = RK806_SLEEP_GPIO,
     .val_msk = RK806_PWRCTRL1_DATA,
     .dir_msk = RK806_PWRCTRL1_DR,
@@ -265,6 +266,7 @@ static const struct rk806_pin_config  rk806_gpio_cfgs[] = {
   {
     .fun_reg = RK806_SLEEP_CONFIG0,
     .fun_msk = RK806_PWRCTRL2_FUN,
+    .pol_msk = RK806_PWRCTRL2_POL,
     .reg     = RK806_SLEEP_GPIO,
     .val_msk = RK806_PWRCTRL2_DATA,
     .dir_msk = RK806_PWRCTRL2_DR,
@@ -272,6 +274,7 @@ static const struct rk806_pin_config  rk806_gpio_cfgs[] = {
   {
     .fun_reg = RK806_SLEEP_CONFIG1,
     .fun_msk = RK806_PWRCTRL3_FUN,
+    .pol_msk = RK806_PWRCTRL3_POL,
     .reg     = RK806_SLEEP_GPIO,
     .val_msk = RK806_PWRCTRL3_DATA,
     .dir_msk = RK806_PWRCTRL3_DR,
@@ -785,6 +788,42 @@ RK806Init (
   return RETURN_SUCCESS;
 }
 
+STATIC
+RETURN_STATUS
+Rk806PinUpdateConfig (
+  IN UINT8  CsId,
+  IN UINT8  Reg,
+  IN UINT8  Mask,
+  IN UINT8  Value
+  )
+{
+  UINT8          ReadBack;
+  RETURN_STATUS  Status;
+
+  Status = pmic_clrsetbits (CsId, Reg, Mask, Value);
+  if (RETURN_ERROR (Status)) {
+    return Status;
+  }
+
+  Status = pmic_reg_read (CsId, Reg, &ReadBack, 1);
+  if (RETURN_ERROR (Status)) {
+    return Status;
+  }
+
+  DEBUG ((
+    DEBUG_INFO,
+    "%a: CsId=%u, Reg=0x%02x, ReadBack=0x%02x (Mask=0x%02x, Value=0x%02x)\n",
+    __func__,
+    CsId,
+    Reg,
+    ReadBack,
+    Mask,
+    Value
+    ));
+
+  return ((ReadBack & Mask) == Value) ? RETURN_SUCCESS : RETURN_DEVICE_ERROR;
+}
+
 RETURN_STATUS
 RK806PinSetFunction (
   IN UINT8  RegId,
@@ -792,7 +831,7 @@ RK806PinSetFunction (
   IN UINT8  Function
   )
 {
-  if ((Pin < 1) || (Pin > 3) || (Function > 5)) {
+  if ((Pin < 1) || (Pin > 3) || (Function > RK806_PWRCTRL_FUN_GPIO)) {
     ASSERT (FALSE);
     return RETURN_INVALID_PARAMETER;
   }
@@ -813,5 +852,36 @@ RK806PinSetFunction (
 
   val = Function << LowBitSet32 (mask);
 
-  return pmic_clrsetbits (cs_id, conf->fun_reg, mask, val);
+  return Rk806PinUpdateConfig (cs_id, conf->fun_reg, mask, val);
+}
+
+RETURN_STATUS
+RK806PinSetPolarity (
+  IN UINT8  RegId,
+  IN UINT8  Pin,
+  IN UINT8  Polarity
+  )
+{
+  if ((Pin < 1) || (Pin > 3) || (Polarity > RK806_PWRCTRL_POL_HIGH)) {
+    ASSERT (FALSE);
+    return RETURN_INVALID_PARAMETER;
+  }
+
+  const struct rk806_pin_config  *conf = &rk806_gpio_cfgs[Pin - 1];
+  UINT8                          mask  = conf->pol_msk;
+  UINT8                          cs_id = (RegId & 0xf00) >> 8;
+  UINT8                          val;
+
+  DEBUG ((
+    DEBUG_INFO,
+    "%a: RegId=0x%x, Pin=%u, Polarity=%u\n",
+    __func__,
+    RegId,
+    Pin,
+    Polarity
+    ));
+
+  val = Polarity << LowBitSet32 (mask);
+
+  return Rk806PinUpdateConfig (cs_id, conf->fun_reg, mask, val);
 }
